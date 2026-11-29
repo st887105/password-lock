@@ -21,7 +21,7 @@
   a.go{background:#188038;color:#fff}
   .msg{min-height:1.3em;margin-top:10px;font-size:.9rem;color:#d93025}
   .hide{display:none}
-  footer{margin-top:14px;color:#9aa0a6;font-size:.75rem;text-align:center}
+  footer{margin-top:16px;color:#5f6368;font-size:.85rem;text-align:center;line-height:1.6}
   @media (max-width:420px){.box{padding:18px}}
 </style>
 </head>
@@ -37,11 +37,12 @@
     <div id="result" class="hide"></div>
     <div class="msg" id="msg"></div>
   </div>
-  <footer>車城國小資訊老師徐吉德整理製作@2026 · <span id="ver">v1.1</span></footer>
+  <footer>車城國小資訊老師徐吉德整理製作@2026<br><span id="ver">v1.2</span></footer>
 <script>
   // 後端：車城國小｜密碼鎖連結（GAS，sunny@cces.ptc.edu.tw）
   const API = 'https://script.google.com/macros/s/AKfycbzaRojRASi3LU4b4-wcnfgzueJd6PMbuf5zFOBjMve4Ow6EIQtp58B-V5tMg85J5LJMjA/exec';
-  const ID = new URLSearchParams(location.search).get('id') || '';
+  const DEFAULT_ID = 'imgtool'; // 網址沒帶 ?id= 時預設開啟的連結
+  const ID = new URLSearchParams(location.search).get('id') || DEFAULT_ID;
   const $ = id => document.getElementById(id);
 
   async function call(body) {
