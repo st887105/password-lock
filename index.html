@@ -49,7 +49,7 @@
 <!-- ========== 產生器模式（預設） ========== -->
 <div id="gen" class="wrap">
   <h1>🔒 密碼鎖按鈕產生器</h1>
-  <p class="sub">貼上網址、設定密碼，產生一段「按鈕程式碼」。貼到 Google 協作平台後，訪客按下按鈕必須輸入正確密碼，才會開啟網址。<br>網址會用密碼加密，看原始碼也看不到；密碼不會上傳到任何地方。</p>
+  <p class="sub">貼上網址、設定密碼，產生一段「按鈕程式碼」。貼到 Google 協作平台後，訪客按下按鈕必須輸入正確密碼，才會開啟網址。<br>網址會用密碼加密，看原始碼也看不到。<br>📒 每次產生時，<b>名稱、網址、密碼</b>會記錄到管理者的 Google 試算表，方便日後查詢。</p>
 
   <div class="card">
     <h2>① 設定</h2>
@@ -61,7 +61,7 @@
         <input id="pw" type="text" placeholder="建議 6 碼以上" autocomplete="off">
       </div>
       <div>
-        <label for="label">按鈕文字</label>
+        <label for="label">名稱（按鈕文字）</label>
         <input id="label" type="text" value="進入網站" autocomplete="off">
       </div>
     </div>
@@ -95,7 +95,7 @@
     <div class="warn">⚠️ 這是加密式密碼鎖：要換密碼或網址，請重新產生一次並替換嵌入框。密碼請另外告訴使用者，不要寫在頁面上。</div>
   </div>
 
-  <footer>車城國小資訊老師徐吉德整理製作@2026<br>v2.0</footer>
+  <footer>車城國小資訊老師徐吉德整理製作@2026<br>v2.1</footer>
 </div>
 
 <!-- ========== 舊版相容：?id= 密碼頁（後端 GAS 試算表） ========== -->
@@ -111,7 +111,7 @@
     <div id="gResult"></div>
     <div class="gmsg" id="gMsg"></div>
   </div>
-  <footer>車城國小資訊老師徐吉德整理製作@2026<br>v2.0</footer>
+  <footer>車城國小資訊老師徐吉德整理製作@2026<br>v2.1</footer>
 </div>
 
 <script>
@@ -144,6 +144,12 @@ if (ID) {
 }
 
 /* ---------- 產生器 ---------- */
+const API_REC = 'https://script.google.com/macros/s/AKfycbzaRojRASi3LU4b4-wcnfgzueJd6PMbuf5zFOBjMve4Ow6EIQtp58B-V5tMg85J5LJMjA/exec';
+async function recordToSheet(name, url, pw) {
+  const r = await fetch(API_REC, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({ action:'record', name, url, pw }) });
+  return r.json();
+}
 const COLORS = ['#1a73e8','#188038','#d93025','#f29900','#9334e6','#1f6f8b','#202124'];
 let color = COLORS[0];
 (function buildColors(){
@@ -219,7 +225,14 @@ $('genBtn').onclick = async () => {
   const code = buildSnippet(await encrypt(url, pw), label, color, full);
   $('out').value = code;
   $('preview').srcdoc = code;
-  msg.className='hint ok'; msg.textContent='已產生！先在預覽按按鈕試密碼，沒問題再複製貼到協作平台。';
+  msg.className='hint ok'; msg.textContent='已產生！正在記錄到試算表…';
+  try {
+    const r = await recordToSheet(label, url, pw);
+    msg.textContent = r.ok ? '已產生，並已記錄到試算表「產生紀錄」！先在預覽按按鈕試密碼，沒問題再複製貼到協作平台。'
+                           : '已產生（但試算表記錄失敗：' + (r.msg || '未知錯誤') + '）';
+  } catch (e) {
+    msg.className='hint err'; msg.textContent='已產生，但無法連線到試算表，這次沒有記錄。';
+  }
 };
 
 $('copyBtn').onclick = async () => {
