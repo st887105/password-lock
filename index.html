@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>車城國小｜密碼鎖連結</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:#f5f7fb;color:#202124;
+       display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+  .box{width:100%;max-width:380px;background:#fff;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(0,0,0,.08);text-align:center}
+  .lock{font-size:2.2rem}
+  h2{margin:6px 0 4px;font-size:1.2rem;min-height:1.4em}
+  .sub{color:#5f6368;font-size:.9rem;margin:0 0 16px}
+  input{width:100%;padding:12px;border:1px solid #dadce0;border-radius:10px;font-size:1rem;font-family:inherit}
+  input:focus{outline:2px solid #1a73e8;border-color:transparent}
+  button,a.go{display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:10px;font-size:1rem;cursor:pointer;text-decoration:none;font-family:inherit}
+  button{background:#1a73e8;color:#fff}
+  button:disabled{background:#9ab8ef;cursor:wait}
+  a.go{background:#188038;color:#fff}
+  .msg{min-height:1.3em;margin-top:10px;font-size:.9rem;color:#d93025}
+  .hide{display:none}
+  footer{margin-top:14px;color:#9aa0a6;font-size:.75rem;text-align:center}
+  @media (max-width:420px){.box{padding:18px}}
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="lock" id="icon">🔒</div>
+    <h2 id="title">載入中…</h2>
+    <p class="sub" id="sub">請輸入密碼後進入</p>
+    <form id="form" onsubmit="go(event)">
+      <input id="pw" type="password" placeholder="請輸入密碼" autocomplete="off">
+      <button id="btn" type="submit">確認</button>
+    </form>
+    <div id="result" class="hide"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <footer>車城國小資訊老師徐吉德整理製作@2026 · <span id="ver">v1.1</span></footer>
+<script>
+  // 後端：車城國小｜密碼鎖連結（GAS，sunny@cces.ptc.edu.tw）
+  const API = 'https://script.google.com/macros/s/AKfycbzaRojRASi3LU4b4-wcnfgzueJd6PMbuf5zFOBjMve4Ow6EIQtp58B-V5tMg85J5LJMjA/exec';
+  const ID = new URLSearchParams(location.search).get('id') || '';
+  const $ = id => document.getElementById(id);
+
+  async function call(body) {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    return r.json();
+  }
+
+  (async () => {
+    if (!ID) { $('title').textContent = '此連結需要密碼'; $('msg').textContent = '網址缺少 ?id= 代碼'; $('form').classList.add('hide'); return; }
+    try {
+      const r = await call({ action: 'info', id: ID });
+      if (!r.ok) { $('title').textContent = '找不到連結'; $('msg').textContent = '請確認網址中的代碼。'; $('form').classList.add('hide'); return; }
+      $('title').textContent = r.name || '此連結需要密碼';
+      document.title = (r.name || '密碼鎖連結') + '｜車城國小';
+    } catch (e) {
+      $('title').textContent = '此連結需要密碼';
+    }
+    $('pw').focus();
+  })();
+
+  async function go(ev) {
+    ev.preventDefault();
+    const pw = $('pw').value;
+    if (!pw) return;
+    const btn = $('btn');
+    btn.disabled = true; btn.textContent = '驗證中…'; $('msg').textContent = '';
+    try {
+      const r = await call({ action: 'check', id: ID, pw });
+      if (!r.ok) { $('msg').textContent = r.msg || '密碼錯誤'; return; }
+      $('form').classList.add('hide');
+      $('icon').textContent = '🔓';
+      $('sub').textContent = '驗證成功！';
+      const a = document.createElement('a');
+      a.className = 'go'; a.href = r.url; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = '✅ 進入 ' + (r.name || '連結');
+      $('result').innerHTML = ''; $('result').appendChild(a); $('result').classList.remove('hide');
+    } catch (e) {
+      $('msg').textContent = '連線失敗，請稍後再試。';
+    } finally {
+      btn.disabled = false; btn.textContent = '確認';
+    }
+  }
+</script>
+</body>
+</html>
